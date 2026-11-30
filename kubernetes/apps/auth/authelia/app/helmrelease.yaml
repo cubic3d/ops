@@ -2,16 +2,12 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: authelia
+  name: &app authelia
 spec:
   interval: 30m
-  chart:
-    spec:
-      chart: authelia
-      version: 0.11.22
-      sourceRef:
-        kind: HelmRepository
-        name: authelia
+  chartRef:
+    kind: OCIRepository
+    name: *app
 
   values:
     ingress:
@@ -103,7 +99,7 @@ spec:
         encryption_key:
           path: session_encryption_key
         cookies:
-          - domain: ${domain}
+          - domain: ${domain:=dummy}
             subdomain: auth
         redis:
           enabled: true

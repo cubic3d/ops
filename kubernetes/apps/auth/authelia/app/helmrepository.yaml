@@ -1,8 +1,0 @@
-# yaml-language-server: $schema=https://cubic3d.github.io/crd-catalog/source.toolkit.fluxcd.io/helmrepository_v1.json
-apiVersion: source.toolkit.fluxcd.io/v1
-kind: HelmRepository
-metadata:
-  name: authelia
-spec:
-  url: https://charts.authelia.com
-  interval: 30m
