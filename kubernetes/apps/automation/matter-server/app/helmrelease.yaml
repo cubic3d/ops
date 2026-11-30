@@ -63,7 +63,7 @@ spec:
               TZ: Europe/Berlin
               PORT: &port 5580
               PRIMARY_INTERFACE: net1
-              LISTEN_ADDRESS: eth0
+              LISTEN_ADDRESS: 127.0.0.1,eth0
               PRODUCTION_MODE: "true"
               ENABLE_TIME_SYNC: "true"
 
