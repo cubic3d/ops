@@ -24,6 +24,7 @@ spec:
           decryption:
             provider: sops
           postBuild:
+            substituteStrategy: Always
             substituteFrom:
               - kind: ConfigMap
                 name: cluster-settings
