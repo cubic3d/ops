@@ -25,3 +25,5 @@ spec:
   postBuild:
     substitute:
       app: *appname
+      kopiur_mover_uid: "1000"
+      kopiur_mover_gid: "1000"

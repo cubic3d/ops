@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+# yaml-language-server: $schema=https://cubic3d.github.io/crd-catalog/helm.toolkit.fluxcd.io/helmrelease_v2.json
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
@@ -10,197 +10,151 @@ spec:
     name: *app
 
   values:
-    controllers:
-      recyclarr:
-        type: cronjob
+    apiKey:
+      existingSecret: recyclarr
+      existingSecretKey: RECYCLARR_API_KEY
 
-        cronjob:
-          schedule: "@daily"
-          backoffLimit: 0
-          concurrencyPolicy: Forbid
-          successfulJobsHistory: 1
+    configs:
+      files:
+        recyclarr.yaml: |-
+          # yaml-language-server: $schema=https://raw.githubusercontent.com/recyclarr/recyclarr/master/schemas/config-schema.json
+          sonarr:
+            sonarr_main:
+              base_url: http://sonarr.media.svc.cluster.local:8989
+              api_key: !env_var SONARR_API_KEY
 
-        annotations:
-          reloader.stakater.com/auto: "true"
+              delete_old_custom_formats: true
 
-        containers:
-          app:
-            image:
-              repository: ghcr.io/recyclarr/recyclarr
-              tag: 8.8.1
+              quality_profiles:
+                - name: WEB-1080p
+                  trash_id: 72dae194fc92bf828f32cde7744e51a1
+                  reset_unmatched_scores:
+                    enabled: true
 
-            args:
-              - sync
+                - name: HD Bluray + WEB (GER)
+                  trash_id: dca7e5e9e99c703bcbdaaa471dd40e98
+                  reset_unmatched_scores:
+                    enabled: true
 
-            env:
-              COMPlus_EnableDiagnostics: "0"
+                - name: WEB-2160p
+                  trash_id: c4cadd6b35b95f62c3d47a408e53e2f7
+                  reset_unmatched_scores:
+                    enabled: true
 
-            envFrom:
-              - secretRef:
-                  name: recyclarr
+                - name: UHD Bluray + WEB (GER)
+                  trash_id: 3b0fa37fddaaefc931b75f2889d4b4f5
+                  reset_unmatched_scores:
+                    enabled: true
 
-            resources:
-              requests:
-                cpu: 5m
-                memory: 40Mi
-              limits:
-                memory: 300Mi
+                - name: WEB-1080p (Dual)
+                  trash_id: 72dae194fc92bf828f32cde7744e51a1
+                  reset_unmatched_scores:
+                    enabled: true
 
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities:
-                drop:
-                  - ALL
+              custom_formats:
+                # Wanted
+                - trash_ids:
+                    - 7c3a61a9c6cb04f52f1544be6d44a026 # DV (w/o HDR fallback)
+                  assign_scores_to:
+                    - name: WEB-2160p
+                    - name: UHD Bluray + WEB (GER)
 
-    defaultPodOptions:
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 2000
-        runAsGroup: 2000
-        fsGroup: 2000
-        fsGroupChangePolicy: OnRootMismatch
-      affinity:
-        nodeAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            nodeSelectorTerms:
-              - matchExpressions:
-                  - key: node.longhorn.io/create-default-disk
-                    operator: In
-                    values:
-                      - "true"
-                      - config
+                # Unwanted
+                - trash_ids:
+                    - 32b367365729d530ca1c124a0b180c64 # Bad Dual Groups
+                    - 82d40da2bc6923f41e14394075dd4b03 # No-RlsGroup
+                    - e1a997ddb54e3ecbfe06341ad323c458 # Obfuscated
+                    - 06d66ab109d4d2eddb2794d21526d140 # Retags
+                  assign_scores_to:
+                    - name: WEB-1080p
+                    - name: HD Bluray + WEB (GER)
+                    - name: WEB-2160p
+                    - name: UHD Bluray + WEB (GER)
+                    - name: WEB-1080p (Dual)
+
+                - trash_ids:
+                    - 68be37323132b35cf333c81a2ac8fc16 # German Web Tier 01
+                    - f51b96a50b0e6196cb69724b7833d837 # German Web Tier 02
+                    - bda67c2c0aae257308a4723d92475b86 # German Web Tier 03
+                    - c2eec878fa1989599c226ce4c287d6a7 # German Scene
+                    - a6a6c33d057406aaad978a6902823c35 # German LQ
+                    - 237eda4ef550a97da2c9d87b437e500b # German Microsized
+                  assign_scores_to:
+                    - name: WEB-1080p (Dual)
+
+                - trash_ids:
+                    - ed51973a811f51985f14e2f6f290e47a # German DL
+                    - c5dd0fd675f85487ad5bdf97159180bd # German DL (undefined)
+                  assign_scores_to:
+                    - name: WEB-1080p (Dual)
+                      score: 10001
+
+          radarr:
+            radarr_main:
+              base_url: http://radarr.media.svc.cluster.local:7878
+              api_key: !env_var RADARR_API_KEY
+
+              delete_old_custom_formats: true
+
+              quality_profiles:
+                - name: SQP-1 (2160p)
+                  trash_id: 5128baeb2b081b72126bc8482b2a86a0
+                  reset_unmatched_scores:
+                    enabled: true
+
+              custom_formats:
+                # Wanted
+                - trash_ids:
+                    - 570bc9ebecd92723d2d21500f4be314c # Remaster
+                    - eca37840c13c6ef2dd0262b141a5482f # 4K Remaster
+                    - e0c07d59beb37348e975a930d5e50319 # Criterion Collection
+                    - 9d27d9d2181838f76dee150882bdc58c # Masters of Cinema
+                    - db9b4c4b53d312a3ca5f1378f6440fc9 # Vinegar Syndrome
+                    - e9001909a4c88013a359d0b9920d7bea # Theatrical Cut
+                    - 957d0f44b592285f26449575e8b1167e # Special Edition
+                    - 9f6cbff8cfe4ebbc1bde14c7b7bec0de # IMAX Enhanced
+                  assign_scores_to:
+                    - name: SQP-1 (2160p)
+
+                # Unwanted
+                - trash_ids:
+                    - b6832f586342ef70d9c128d40c07b872 # Bad Dual Groups
+                    - cc444569854e9de0b084ab2b8b1532b2 # Black and White Editions
+                    - ae9b7c9ebde1f3bd336a8cbd1ec4c5e5 # No-RlsGroup
+                    - 7357cf5161efbf8c4d5d0c30b4815ee2 # Obfuscated
+                    - 5c44f52a8714fdd79bb4d98e2673be1f # Retags
+                    - f537cf427b64c38c8e36298f657e4828 # Scene
+                  assign_scores_to:
+                    - name: SQP-1 (2160p)
+
+    env:
+      - name: TZ
+        value: Europe/Berlin
+    envFrom:
+      - secretRef:
+          name: recyclarr
 
     persistence:
-      config:
+      state:
         existingClaim: recyclarr
 
-      config-logs:
-        type: emptyDir
-        globalMounts:
-          - path: /config/logs
+    deploymentAnnotations:
+      reloader.stakater.com/auto: "true"
 
-      tmp:
-        type: emptyDir
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256Mi
+      limits:
+        memory: 512Mi
 
-      config-file:
-        type: configMap
-        identifier: config
-        globalMounts:
-          - path: /config/recyclarr.yml
-            subPath: recyclarr.yml
-            readOnly: true
-
-    configMaps:
-      config:
-        data:
-          recyclarr.yml: |-
-            # yaml-language-server: $schema=https://raw.githubusercontent.com/recyclarr/recyclarr/master/schemas/config-schema.json
-            sonarr:
-              sonarr_main:
-                base_url: http://sonarr.media.svc.cluster.local:8989
-                api_key: !env_var SONARR_API_KEY
-
-                delete_old_custom_formats: true
-
-                quality_profiles:
-                  - name: WEB-1080p
-                    trash_id: 72dae194fc92bf828f32cde7744e51a1
-                    reset_unmatched_scores:
-                      enabled: true
-
-                  - name: HD Bluray + WEB (GER)
-                    trash_id: dca7e5e9e99c703bcbdaaa471dd40e98
-                    reset_unmatched_scores:
-                      enabled: true
-
-                  - name: WEB-2160p
-                    trash_id: c4cadd6b35b95f62c3d47a408e53e2f7
-                    reset_unmatched_scores:
-                      enabled: true
-
-                  - name: UHD Bluray + WEB (GER)
-                    trash_id: 3b0fa37fddaaefc931b75f2889d4b4f5
-                    reset_unmatched_scores:
-                      enabled: true
-
-                  - name: WEB-1080p (Dual)
-                    trash_id: 72dae194fc92bf828f32cde7744e51a1
-                    reset_unmatched_scores:
-                      enabled: true
-
-                custom_formats:
-                  # Wanted
-                  - trash_ids:
-                      - 7c3a61a9c6cb04f52f1544be6d44a026 # DV (w/o HDR fallback)
-                    assign_scores_to:
-                      - name: WEB-2160p
-                      - name: UHD Bluray + WEB (GER)
-
-                  # Unwanted
-                  - trash_ids:
-                      - 32b367365729d530ca1c124a0b180c64 # Bad Dual Groups
-                      - 82d40da2bc6923f41e14394075dd4b03 # No-RlsGroup
-                      - e1a997ddb54e3ecbfe06341ad323c458 # Obfuscated
-                      - 06d66ab109d4d2eddb2794d21526d140 # Retags
-                    assign_scores_to:
-                      - name: WEB-1080p
-                      - name: HD Bluray + WEB (GER)
-                      - name: WEB-2160p
-                      - name: UHD Bluray + WEB (GER)
-                      - name: WEB-1080p (Dual)
-
-                  - trash_ids:
-                      - 68be37323132b35cf333c81a2ac8fc16 # German Web Tier 01
-                      - f51b96a50b0e6196cb69724b7833d837 # German Web Tier 02
-                      - bda67c2c0aae257308a4723d92475b86 # German Web Tier 03
-                      - c2eec878fa1989599c226ce4c287d6a7 # German Scene
-                      - a6a6c33d057406aaad978a6902823c35 # German LQ
-                      - 237eda4ef550a97da2c9d87b437e500b # German Microsized
-                    assign_scores_to:
-                      - name: WEB-1080p (Dual)
-
-                  - trash_ids:
-                      - ed51973a811f51985f14e2f6f290e47a # German DL
-                      - c5dd0fd675f85487ad5bdf97159180bd # German DL (undefined)
-                    assign_scores_to:
-                      - name: WEB-1080p (Dual)
-                        score: 10001
-
-            radarr:
-              radarr_main:
-                base_url: http://radarr.media.svc.cluster.local:7878
-                api_key: !env_var RADARR_API_KEY
-
-                delete_old_custom_formats: true
-
-                quality_profiles:
-                  - name: SQP-1 (2160p)
-                    trash_id: 5128baeb2b081b72126bc8482b2a86a0
-                    reset_unmatched_scores:
-                      enabled: true
-
-                custom_formats:
-                  # Wanted
-                  - trash_ids:
-                      - 570bc9ebecd92723d2d21500f4be314c # Remaster
-                      - eca37840c13c6ef2dd0262b141a5482f # 4K Remaster
-                      - e0c07d59beb37348e975a930d5e50319 # Criterion Collection
-                      - 9d27d9d2181838f76dee150882bdc58c # Masters of Cinema
-                      - db9b4c4b53d312a3ca5f1378f6440fc9 # Vinegar Syndrome
-                      - e9001909a4c88013a359d0b9920d7bea # Theatrical Cut
-                      - 957d0f44b592285f26449575e8b1167e # Special Edition
-                      - 9f6cbff8cfe4ebbc1bde14c7b7bec0de # IMAX Enhanced
-                    assign_scores_to:
-                      - name: SQP-1 (2160p)
-
-                  # Unwanted
-                  - trash_ids:
-                      - b6832f586342ef70d9c128d40c07b872 # Bad Dual Groups
-                      - cc444569854e9de0b084ab2b8b1532b2 # Black and White Editions
-                      - ae9b7c9ebde1f3bd336a8cbd1ec4c5e5 # No-RlsGroup
-                      - 7357cf5161efbf8c4d5d0c30b4815ee2 # Obfuscated
-                      - 5c44f52a8714fdd79bb4d98e2673be1f # Retags
-                      - f537cf427b64c38c8e36298f657e4828 # Scene
-                    assign_scores_to:
-                      - name: SQP-1 (2160p)
+    affinity:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: node.longhorn.io/create-default-disk
+                  operator: In
+                  values:
+                    - "true"
+                    - config

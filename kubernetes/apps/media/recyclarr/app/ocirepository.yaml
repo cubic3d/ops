@@ -4,9 +4,9 @@ kind: OCIRepository
 metadata:
   name: recyclarr
 spec:
-  url: oci://ghcr.io/bjw-s-labs/helm/app-template
+  url: oci://ghcr.io/recyclarr/charts/recyclarr
   ref:
-    tag: 5.3.0
+    tag: 9.0.0
   interval: 10m
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
