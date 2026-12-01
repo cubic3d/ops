@@ -27,6 +27,7 @@ spec:
               PS5UPLOAD_TRUSTED_PROXY: 10.244.0.0/16
               PS5UPLOAD_ALLOW_HOST: ps5upload.${domain}
               PS5UPLOAD_DEVICE_NAME: ps5upload
+              PS5UPLOAD_PKG_HOST_IP: ps5upload.${domain}
 
             probes:
               liveness: &probes
