@@ -28,6 +28,17 @@ spec:
               PS5UPLOAD_ALLOW_HOST: ps5upload.${domain}
               PS5UPLOAD_DEVICE_NAME: ps5upload
 
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/version
+                    port: *engine_port
+              readiness: *probes
+              startup: *probes
+
             resources:
               requests:
                 cpu: 50m
