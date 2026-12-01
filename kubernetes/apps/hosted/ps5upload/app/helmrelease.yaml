@@ -1,0 +1,82 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app ps5upload
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: *app
+
+  values:
+    controllers:
+      ps5upload:
+        containers:
+          app:
+            image:
+              repository: ghcr.io/phantomptr/ps5upload-engine-webui
+              tag: 13.0.16
+
+            env:
+              TZ: Europe/Berlin
+              PS5_ADDR: 192.168.50.10
+              PS5UPLOAD_ENGINE_PORT: &engine_port 19113
+              PS5UPLOAD_HTTPS: "0"
+              PS5UPLOAD_ALLOW_IP: 127.0.0.1,10.244.0.0/16
+              PS5UPLOAD_TRUSTED_PROXY: 10.244.0.0/16
+              PS5UPLOAD_ALLOW_HOST: ps5upload.${domain}
+              PS5UPLOAD_DEVICE_NAME: ps5upload
+
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                memory: 1Gi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 2000
+        runAsGroup: 2000
+        fsGroup: 2000
+        fsGroupChangePolicy: OnRootMismatch
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node.longhorn.io/create-default-disk
+                    operator: In
+                    values:
+                      - "true"
+                      - config
+
+    service:
+      app:
+        ports:
+          http:
+            port: *engine_port
+
+    route:
+      app:
+        hostnames:
+          - ps5upload.${domain}
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+
+    persistence:
+      data:
+        existingClaim: ps5upload
+
+      tmp:
+        type: emptyDir
