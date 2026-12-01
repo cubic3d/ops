@@ -413,6 +413,7 @@ settings:
                         - local
                         - trusted
                         - wireguard
+                        - server
                       default: accept
                       rules:
                         - accept_established: null
@@ -421,6 +422,7 @@ settings:
                         - local
                         - trusted
                         - wireguard
+                        - server
                       default: drop
                       rules:
                         - accept_established: null
@@ -503,6 +505,10 @@ settings:
             zone: server
             address: 15
             mac_enc: ENC[AES256_GCM,data:lsa4/Oq/PNY3auE5l3kOMVc=,iv:lDeE1S8Ktn5HNn2TfCWynxZwt5JdgImCqG+wxHo71pk=,tag:oDk9fhDj/UArS8Tmd19IqQ==,type:str]
+        ps5:
+            zone: gaming
+            address: 10
+            mac_enc: ENC[AES256_GCM,data:4Ht1ghSGaix7jZFSjxNXk00=,iv:fI4XMFAecCpbfWjsJ4Ri218wD+AoNAwzIwPXs1IbdXg=,tag:2VFYr1MFGxw9TcIG8dUyvA==,type:str]
     services:
         modem:
             address: 192.168.178.1
@@ -530,6 +536,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1xehfrre93knutglwzsamhetvk70sh2gcdn4zhdreu8762m4l03tszgh8j6
     encrypted_suffix: _enc
-    lastmodified: "2026-11-01T18:54:16Z"
-    mac: ENC[AES256_GCM,data:SH2nRKZVja6oqHBdW/ME0XOwPWilKozIb3ryqw/VbmIiZsxyduNT+3YOs4KsEk4sDNbduUdrUSoyjmlCJqH8PKVTb5l37Kv6xk8OlFI9v7EKIqIP0NWOeYRGsPoULYjgPgFmBpo+j4wDMPRGdORhlCkNLD/E0EKEe9JbDnMrdXo=,iv:Ol2Gj6g9vRoeau3XuELBQKTVNcrE1Sbq0uphDj9naiA=,tag:QKOfXmSivRbRC3G5+4Q+eQ==,type:str]
+    lastmodified: "2026-12-01T18:42:39Z"
+    mac: ENC[AES256_GCM,data:Nbt9FklslTrRJW0fmBwPbUQkBjSUMoSrS+QSzLiO2mgPzb2MR5u6e2kUl1RJ5HwMio8SG4rURgSZu05bSxI4f4MwNKdrxsxv4+nJCEjhX/6wEIUYx38a4Pf/GF3bkAuXVACFNaed+3ToEPOP065S0RXOLd3IXRDL0W555z0Lf5Y=,iv:sbVtdWbDq3K16WN8Sj1x+XXWp4hm3qlZv33c164BJSw=,tag:iNMfvgQht16iCjFQ4ocBmg==,type:str]
     version: 3.13.3
