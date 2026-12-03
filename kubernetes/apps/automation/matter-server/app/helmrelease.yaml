@@ -98,6 +98,14 @@ spec:
           http:
             port: *port
 
+    route:
+      app:
+        hostnames:
+          - matter.${domain}
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+
     persistence:
       data:
         existingClaim: matter-server

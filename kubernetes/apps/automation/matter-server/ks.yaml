@@ -22,6 +22,7 @@ spec:
       namespace: longhorn-system
   components:
     - ../../../../components/kopiur
+    - ../../../../components/auth
   postBuild:
     substitute:
       app: *appname
