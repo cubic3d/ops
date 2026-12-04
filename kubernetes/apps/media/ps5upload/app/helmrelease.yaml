@@ -29,6 +29,7 @@ spec:
               PS5UPLOAD_DEVICE_NAME: ps5upload
               PS5UPLOAD_PKG_HOST_IP: 192.168.40.61
               PS5UPLOAD_PKG_HOST_PORT: "80"
+              PS5UPLOAD_BROWSE_ROOTS: /media/downloads/qbittorrent/complete
 
             probes:
               liveness: &probes
@@ -109,6 +110,12 @@ spec:
     persistence:
       data:
         existingClaim: ps5upload
+
+      downloads:
+        existingClaim: media
+        globalMounts:
+          - path: /media/downloads/qbittorrent/complete
+            subPath: downloads/qbittorrent/complete
 
       tmp:
         type: emptyDir

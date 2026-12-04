@@ -10,6 +10,7 @@ resources:
   - maintainerr/ks.yaml
   - plex/ks.yaml
   - prowlarr/ks.yaml
+  - ps5upload/ks.yaml
   - qbittorrent/ks.yaml
   - radarr/ks.yaml
   - recyclarr/ks.yaml

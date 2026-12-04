@@ -7,7 +7,6 @@ resources:
   - changedetection/ks.yaml
   - freshrss/ks.yaml
   - mealie/ks.yaml
-  - ps5upload/ks.yaml
   - shlink/ks.yaml
   - silverbullet/ks.yaml
 components:
