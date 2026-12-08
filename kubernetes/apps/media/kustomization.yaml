@@ -13,6 +13,7 @@ resources:
   - ps5upload/ks.yaml
   - qbittorrent/ks.yaml
   - radarr/ks.yaml
+  - reclaimerr/ks.yaml
   - recyclarr/ks.yaml
   - sabnzbd/ks.yaml
   - seerr/ks.yaml
