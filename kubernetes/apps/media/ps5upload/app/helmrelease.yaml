@@ -16,7 +16,7 @@ spec:
           app:
             image:
               repository: ghcr.io/phantomptr/ps5upload-engine-webui
-              tag: 13.1.11
+              tag: 13.1.15
 
             env:
               TZ: Europe/Berlin
