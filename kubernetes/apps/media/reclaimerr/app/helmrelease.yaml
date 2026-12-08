@@ -21,11 +21,23 @@ spec:
               repository: ghcr.io/jessielw/reclaimerr
               tag: 0.6.23
 
+            command:
+              - /bin/sh
+              - -ec
+            args:
+              - |
+                mkdir -p /app/data/database /app/data/logs /app/data/static/avatars
+                exec granian --interface asgi --workers 1 --host 0.0.0.0 --port 8000 backend.api.main:app
+
             env:
               TZ: Europe/Berlin
               API_PORT: &port 8000
               PROXY_TRUSTED_HOSTS: 127.0.0.1,::1,10.244.0.0/16,fd00:c01d:1ced:98::/96
               COOKIE_SECURE: "true"
+
+            envFrom:
+              - secretRef:
+                  name: reclaimerr
 
             probes:
               liveness: &probes
@@ -47,7 +59,7 @@ spec:
 
             securityContext:
               allowPrivilegeEscalation: false
-              # readOnlyRootFilesystem: true
+              readOnlyRootFilesystem: true
               capabilities:
                 drop:
                   - ALL
@@ -89,6 +101,9 @@ spec:
         existingClaim: reclaimerr
         globalMounts:
           - path: /app/data
+
+      tmp:
+        type: emptyDir
 
       media:
         existingClaim: media
