@@ -47,7 +47,7 @@ spec:
 
             securityContext:
               allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
+              # readOnlyRootFilesystem: true
               capabilities:
                 drop:
                   - ALL
@@ -89,9 +89,6 @@ spec:
         existingClaim: reclaimerr
         globalMounts:
           - path: /app/data
-
-      tmp:
-        type: emptyDir
 
       media:
         existingClaim: media
