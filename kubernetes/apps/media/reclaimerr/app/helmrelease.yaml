@@ -34,6 +34,7 @@ spec:
               API_PORT: &port 8000
               PROXY_TRUSTED_HOSTS: 127.0.0.1,::1,10.244.0.0/16,fd00:c01d:1ced:98::/96
               COOKIE_SECURE: "true"
+              STORAGE_PRESSURE_LOCAL_ROOTS: '["/media"]'
 
             envFrom:
               - secretRef:
