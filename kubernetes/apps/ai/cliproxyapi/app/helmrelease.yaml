@@ -80,6 +80,14 @@ spec:
           http:
             port: *port
 
+    route:
+      app:
+        hostnames:
+          - cliproxyapi.${domain}
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+
     persistence:
       auth:
         existingClaim: cliproxyapi
