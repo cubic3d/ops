@@ -27,10 +27,6 @@ spec:
               - --config
               - /etc/cliproxyapi/config.yaml
 
-            envFrom:
-              - secretRef:
-                  name: cliproxyapi
-
             env:
               TZ: Europe/Berlin
               HOME: /data
