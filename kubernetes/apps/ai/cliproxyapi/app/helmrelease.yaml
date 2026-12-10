@@ -40,9 +40,11 @@ spec:
                 enabled: true
                 custom: true
                 spec:
-                  tcpSocket:
+                  httpGet:
+                    path: /healthz
                     port: &port 8317
               readiness: *probes
+              startup: *probes
 
             resources:
               requests:
