@@ -30,6 +30,7 @@ spec:
             env:
               TZ: Europe/Berlin
               HOME: /data
+              MANAGEMENT_STATIC_PATH: /data/.cli-proxy-api/static
 
             probes:
               liveness: &probes
