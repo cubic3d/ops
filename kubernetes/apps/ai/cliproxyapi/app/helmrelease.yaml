@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app cliproxyapi
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: *app
+
+  values:
+    controllers:
+      cliproxyapi:
+        annotations:
+          reloader.stakater.com/auto: "true"
+
+        containers:
+          app:
+            image:
+              repository: docker.io/eceasy/cli-proxy-api
+              tag: v8.1.20
+
+            command:
+              - /CLIProxyAPI/CLIProxyAPI
+            args:
+              - --config
+              - /etc/cliproxyapi/config.yaml
+
+            envFrom:
+              - secretRef:
+                  name: cliproxyapi
+
+            env:
+              TZ: Europe/Berlin
+              HOME: /data
+
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: &port 8317
+              readiness: *probes
+              startup: *probes
+
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+
+    defaultPodOptions:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 2000
+        runAsGroup: 2000
+        fsGroup: 2000
+        fsGroupChangePolicy: OnRootMismatch
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node.longhorn.io/create-default-disk
+                    operator: In
+                    values:
+                      - "true"
+                      - config
+
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+
+    persistence:
+      auth:
+        existingClaim: cliproxyapi
+        globalMounts:
+          - path: /data/.cli-proxy-api
+
+      config:
+        type: secret
+        name: cliproxyapi
+        globalMounts:
+          - path: /etc/cliproxyapi
+            readOnly: true
+
+      tmp:
+        type: emptyDir

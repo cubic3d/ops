@@ -10,6 +10,8 @@ spec:
       kind: SecurityPolicy
       namespace: automation
     - <<: *policy
+      namespace: ai
+    - <<: *policy
       namespace: hosted
     - <<: *policy
       namespace: kube-system
