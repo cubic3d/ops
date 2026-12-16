@@ -108,6 +108,17 @@ spec:
                   reset_unmatched_scores:
                     enabled: true
 
+                - name: UHD Streaming (GER)
+                  trash_id: 27cc3d153c0a799fd139ef1ff4c4cc42
+                  language: Any
+                  min_format_score: 0
+                  min_upgrade_format_score: 1
+                  upgrade:
+                    allowed: true
+                    until_score: 50000
+                  reset_unmatched_scores:
+                    enabled: true
+
               custom_formats:
                 # Wanted
                 - trash_ids:
@@ -132,6 +143,120 @@ spec:
                     - f537cf427b64c38c8e36298f657e4828 # Scene
                   assign_scores_to:
                     - name: SQP-1 (2160p)
+
+                # UHD Streaming (GER) - Language priorities
+
+                - trash_ids:
+                    - d6e9318c875905d6cfb5bee961afcea9 # Language: Not Original
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: -10000
+
+                - trash_ids:
+                    - 86bc3115eb4e9873ac96904a4a68e19e # German
+                    - f845be10da4f442654c13e1f2c3d6cd5 # German DL
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 20000
+
+                - trash_ids:
+                    - 6aad77771dabe9d3e9d7be86f310b867 # German DL (undefined)
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 30000
+
+                # Disable unsuitable inherited formats
+                - trash_ids:
+                    - 4eadb75fb23d09dfc0a8e3f687e72287 # Not German or English
+                    - cc7b1e64e2513a6a271090cdfafaeb55 # German 2160p Booster
+                    - f537cf427b64c38c8e36298f657e4828 # Scene
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 0
+
+                # German WEB groups
+                - trash_ids:
+                    - a2ab25194f463f057a5559c03c84a3df # German WEB Tier 01
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 3500
+
+                - trash_ids:
+                    - 08d120d5a003ec4954b5b255c0691d79 # German WEB Tier 02
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 3300
+
+                - trash_ids:
+                    - 439f9d71becaed589058ec949e037ff3 # German WEB Tier 03
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 3100
+
+                # International WEB groups
+                - trash_ids:
+                    - c20f169ef63c5f40c2def54abaf4438e # WEB Tier 01
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 2700
+
+                - trash_ids:
+                    - 403816d65392c79236dcb6dd591aeda4 # WEB Tier 02
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 2500
+
+                - trash_ids:
+                    - af94e0fe497124d1f9ce732069ec8c3b # WEB Tier 03
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 2300
+
+                # Efficient and compatible video/audio formats
+                - trash_ids:
+                    - 9170d55c319f4fe40da8711ba9d8050d # x265
+                    - 185f1dd7264c4562b9022d963ac37424 # DD+
+                    - 1af239278386be2919e1bcee0bde047e # DD+ ATMOS
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 200
+
+                - trash_ids:
+                    - c2998bd0d90ed5621d8df281e839436e # DD
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 100
+
+                - trash_ids:
+                    - 493b6d1dbec3c3364c59d7607f7e3405 # HDR
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: 500
+
+                # Hard exclusions
+                # Must outweigh the positive language scores.
+                - trash_ids:
+                    - 923b6abef9b17f937fab56cfcf89e1f1 # DV (w/o HDR fallback)
+                    - cae4ca30163749b891686f95532519bd # AV1
+                    - b8cd450cbfa689c0259a01d9e29ba3d6 # 3D
+                    - ed38b889b31be83fda192888e2286d83 # BR-DISK
+                    - 90a6f9a284dff5103f6346090e6280c8 # LQ
+                    - e204b80c87be9497a8a6eaff48f72905 # LQ (Release Title)
+                    - 263943bc5d99550c68aad0c4278ba1c7 # German LQ
+                    - a826ee9e46607bc61795c85a6f2b1279 # German LQ (Release Title)
+                    - 03c430f326f10a27a9739b8bc83c30e4 # German Microsized
+                    - c465ccc73923871b3eb1802042331306 # Line/Mic Dubbed
+                    - bfd8eb01832d646a0a89c4deb46f8564 # Upscaled
+                    - 0a3f082873eb454bde444150b70253cc # Extras
+                    - 712d74cd88bceb883ee32f773656b1f5 # Sing-Along Versions
+                    - b6832f586342ef70d9c128d40c07b872 # Bad Dual Groups
+                    - cc444569854e9de0b084ab2b8b1532b2 # Black and White Editions
+                    - ae9b7c9ebde1f3bd336a8cbd1ec4c5e5 # No-RlsGroup
+                    - 7357cf5161efbf8c4d5d0c30b4815ee2 # Obfuscated
+                    - 5c44f52a8714fdd79bb4d98e2673be1f # Retags
+                  assign_scores_to:
+                    - name: UHD Streaming (GER)
+                      score: -50000
 
     env:
       - name: TZ
