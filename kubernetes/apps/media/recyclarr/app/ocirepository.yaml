@@ -6,7 +6,7 @@ metadata:
 spec:
   url: oci://ghcr.io/recyclarr/charts/recyclarr
   ref:
-    tag: 9.0.0
+    tag: 9.1.0
   interval: 10m
   layerSelector:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
