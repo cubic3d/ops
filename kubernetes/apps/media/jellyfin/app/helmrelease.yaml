@@ -80,6 +80,9 @@ spec:
 
     service:
       app:
+        type: LoadBalancer
+        annotations:
+          lbipam.cilium.io/ips: 192.168.40.69
         ports:
           http:
             port: *port

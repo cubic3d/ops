@@ -365,6 +365,9 @@ settings:
                         - accept_specific_tcp_host_port:
                             ip: 192.168.40.66
                             port: 8123
+                        - accept_specific_tcp_host_port:
+                            ip: 192.168.40.69
+                            port: 8096
                     - only:
                         - wan
                       default: drop
@@ -536,6 +539,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1xehfrre93knutglwzsamhetvk70sh2gcdn4zhdreu8762m4l03tszgh8j6
     encrypted_suffix: _enc
-    lastmodified: "2026-12-01T18:42:39Z"
-    mac: ENC[AES256_GCM,data:Nbt9FklslTrRJW0fmBwPbUQkBjSUMoSrS+QSzLiO2mgPzb2MR5u6e2kUl1RJ5HwMio8SG4rURgSZu05bSxI4f4MwNKdrxsxv4+nJCEjhX/6wEIUYx38a4Pf/GF3bkAuXVACFNaed+3ToEPOP065S0RXOLd3IXRDL0W555z0Lf5Y=,iv:sbVtdWbDq3K16WN8Sj1x+XXWp4hm3qlZv33c164BJSw=,tag:iNMfvgQht16iCjFQ4ocBmg==,type:str]
+    lastmodified: "2026-12-17T16:37:09Z"
+    mac: ENC[AES256_GCM,data:qMtA2iy9i4wjnEeUC7sW16fuVguQNxfhG7ypQAtcCIXZ3n85VMtDE6vYcVQSxBquKO1DjNSPzgJxTjl75zw44654YfrxxO5HnkFw0/9U91FLKn7Aess1DDqDxi0BnNoN6PzoOGIEquZY8WVIm2VZDCCbdaSlDMm385omfWsyFiA=,iv:oAmdNRnH82srzZCfeNrmG48MxkyKdUNAq9GGfVnc+m4=,tag:wR0ZFccvKYM7iQqX2CmwOw==,type:str]
     version: 3.13.3
