@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: docker.io/eceasy/cli-proxy-api
-              tag: v8.1.28
+              tag: v8.1.29
 
             command:
               - /CLIProxyAPI/CLIProxyAPI
