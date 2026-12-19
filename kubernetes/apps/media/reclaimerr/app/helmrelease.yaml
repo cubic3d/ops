@@ -19,7 +19,7 @@ spec:
           app:
             image:
               repository: ghcr.io/jessielw/reclaimerr
-              tag: 0.6.30
+              tag: 0.6.31
 
             command:
               - /bin/sh
