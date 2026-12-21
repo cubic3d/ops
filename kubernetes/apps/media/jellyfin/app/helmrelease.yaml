@@ -92,7 +92,7 @@ spec:
         hostnames:
           - jf.${domain}
         parentRefs:
-          - name: envoy-internal
+          - name: envoy-external
             namespace: network
 
     persistence:
