@@ -360,6 +360,18 @@ settings:
                         - accept_established: null
                         - drop_invalid: null
                         - accept_specific_tcp_host_port:
+                            ip: 192.168.40.60
+                            port: 80
+                        - accept_specific_tcp_host_port:
+                            ip: 192.168.40.60
+                            port: 443
+                        - accept_specific_tcp_host_port:
+                            ip: 192.168.40.61
+                            port: 80
+                        - accept_specific_tcp_host_port:
+                            ip: 192.168.40.61
+                            port: 443
+                        - accept_specific_tcp_host_port:
                             ip: 192.168.40.64
                             port: 32400
                         - accept_specific_tcp_host_port:
@@ -539,6 +551,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1xehfrre93knutglwzsamhetvk70sh2gcdn4zhdreu8762m4l03tszgh8j6
     encrypted_suffix: _enc
-    lastmodified: "2026-12-17T16:37:09Z"
-    mac: ENC[AES256_GCM,data:qMtA2iy9i4wjnEeUC7sW16fuVguQNxfhG7ypQAtcCIXZ3n85VMtDE6vYcVQSxBquKO1DjNSPzgJxTjl75zw44654YfrxxO5HnkFw0/9U91FLKn7Aess1DDqDxi0BnNoN6PzoOGIEquZY8WVIm2VZDCCbdaSlDMm385omfWsyFiA=,iv:oAmdNRnH82srzZCfeNrmG48MxkyKdUNAq9GGfVnc+m4=,tag:wR0ZFccvKYM7iQqX2CmwOw==,type:str]
+    lastmodified: "2026-12-30T14:44:48Z"
+    mac: ENC[AES256_GCM,data:SUKQWxk+ShsoffBldJsIGj00Exrt7/Hi8ACq+g89he43EvzgXE7/bhbecdAy3nMNaLIfQ99AlVKIkX73zmctP8BYGWSLQKyxN5U7CnpyyHC7fOLAG8gQlK6SsvLWD6V1PsQnf6RA6mRNiSLreOKKuZ1mksoi2Cf8pKtvLWfiagc=,iv:GdW70RQz2f2d0900QidC3la99aLU25PDpdhI77o3HBQ=,tag:nLJnJnVqUIhnHNb2ZGJlzQ==,type:str]
     version: 3.13.3
