@@ -1,0 +1,167 @@
+# yaml-language-server: $schema=https://cubic3d.github.io/crd-catalog/gateway.envoyproxy.io/envoyextensionpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyExtensionPolicy
+metadata:
+  name: jellyfin-auth
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: jellyfin
+
+  backends:
+    - name: jellyfin-auth
+      backendRef:
+        name: jellyfin
+        port: 8096
+
+  # FIXME: This is a workaround for https://github.com/jellyfin/jellyfin/pull/16664
+  lua:
+    - type: Inline
+      inline: |
+        local BASE_PATH = ""
+        local PROTECT_CONFIG = true
+
+        local function decode(s)
+          return (s:gsub("%%(%x%x)", function(hex)
+            return string.char(tonumber(hex, 16))
+          end))
+        end
+
+        local function under(path, prefix)
+          return path == prefix
+            or path:sub(1, #prefix + 1) == prefix .. "/"
+        end
+
+        local function classify(uri)
+          local path = decode(uri:match("^[^?]*") or "")
+
+          -- Reject ambiguous or potentially unsafe paths.
+          if path:find("%%")
+            or path:find("\\", 1, true)
+            or path:find("[%z\1-\31\127?#]") then
+            return nil, "400"
+          end
+
+          for segment in path:gmatch("[^/]+") do
+            if segment == "." or segment == ".." then
+              return nil, "400"
+            end
+          end
+
+          path = path:lower():gsub("/+", "/")
+
+          if BASE_PATH ~= "" and under(path, BASE_PATH) then
+            path = path:sub(#BASE_PATH + 1)
+          end
+
+          -- Legacy Jellyfin API prefix.
+          if under(path, "/emby") then
+            path = path:sub(6)
+          end
+
+          return under(path, "/audio")
+            or under(path, "/videos")
+            or under(path, "/livetv")
+            or (PROTECT_CONFIG and (
+              under(path, "/system/configuration")
+              or under(path, "/web/configurationpage")
+            ))
+        end
+
+        local function extract_auth(value)
+          if not value then return nil end
+
+          local scheme, attrs =
+            value:match("^%s*(%S+)%s+(.+)$")
+
+          if not scheme then return nil end
+          scheme = scheme:lower()
+
+          if scheme == "mediabrowser" or scheme == "emby" then
+            return ("," .. attrs):match(
+              ',%s*[Tt][Oo][Kk][Ee][Nn]%s*=%s*"([^"]+)"'
+            )
+          elseif scheme == "bearer" then
+            return attrs:match("^%s*(%S+)%s*$")
+          end
+        end
+
+        local function get_token(headers, uri)
+          local token =
+            extract_auth(headers:get("authorization"))
+            or extract_auth(headers:get("x-emby-authorization"))
+            or headers:get("x-emby-token")
+            or headers:get("x-mediabrowser-token")
+
+          if not token or token == "" then
+            local query = uri:match("%?(.*)$") or ""
+
+            for k, v in query:gmatch("([^&=]+)=([^&]*)") do
+              k = decode(k):lower()
+
+              if k == "apikey" or k == "api_key" then
+                token = decode(v)
+                break
+              end
+            end
+          end
+
+          if token
+            and #token <= 256
+            and token:match("^[%w_%.~%-]+$") then
+            return token
+          end
+        end
+
+        local function status(handle)
+          local headers = handle:headers()
+          local uri = headers:get(":path") or ""
+          local protected, err = classify(uri)
+
+          if err then return err end
+          if not protected then return nil end
+
+          local token = get_token(headers, uri)
+          if not token then return "401" end
+
+          local cluster =
+            handle:route():metadata():get("jellyfin-auth")
+
+          if not cluster then return "503" end
+
+          local response = handle:httpCall(cluster, {
+            [":method"] = "GET",
+            [":path"] = BASE_PATH .. "/Users/Me",
+            [":authority"] = "jellyfin",
+            ["authorization"] =
+              'MediaBrowser Token="' .. token .. '"'
+          }, nil, 2000)
+
+          local code = response and response[":status"]
+
+          if code == "200" then
+            return nil
+          end
+
+          if code == "400"
+            or code == "401"
+            or code == "403" then
+            return "401"
+          end
+
+          return "503"
+        end
+
+        function envoy_on_request(handle)
+          local ok, code = pcall(status, handle)
+
+          if not ok then code = "503" end
+
+          if code then
+            handle:respond({
+              [":status"] = code,
+              ["cache-control"] = "no-store"
+            }, "")
+          end
+        end
