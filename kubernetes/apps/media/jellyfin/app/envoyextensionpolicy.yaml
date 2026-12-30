@@ -16,11 +16,12 @@ spec:
         port: 8096
 
   # FIXME: This is a workaround for https://github.com/jellyfin/jellyfin/pull/16664
+  # FIXME: Config assets are excluded because of https://github.com/jellyfin/jellyfin/issues/11469
   lua:
     - type: Inline
       inline: |
         local BASE_PATH = ""
-        local PROTECT_CONFIG = true
+        local PROTECT_CONFIG = false
 
         local function decode(s)
           return (s:gsub("%%(%x%x)", function(hex)
